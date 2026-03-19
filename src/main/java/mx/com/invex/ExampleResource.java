@@ -66,4 +66,29 @@ public class ExampleResource {
         // Si quieres probar el Circuit Breaker, cambia el return por: return pythonClient.getFlakyData();
         return String.format("{\"status\": \"ok\", \"framework\": \"Quarkus 3.27\", \"thread\": \"%s\"}", threadName);
     }
+
+    @GET
+    @Path("/stress")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String stressTest() {
+        double result = 0;
+        for (int i = 0; i < 500000; i++) {
+            result += Math.sqrt(i);
+        }
+        return "Quarkus OK: " + result;
+    }
+    // Inyectamos la interfaz que creamos en el paso 1
+    @Inject
+    @RestClient
+    PokemonService pokemonService;
+
+
+    @GET
+    @Path("/pokemon")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RunOnVirtualThread
+    public String fetchPokemon() {
+
+        return pokemonService.getPokemonById("25"); // Pedimos a Pikachu
+    }
 }
